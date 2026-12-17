@@ -1,69 +1,306 @@
-innerHTML+=`<input class="player" placeholder="${i}-futbolchi ismi" required>`;
-}
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gaznachi Cup — Jamoalarni ro‘yxatga olish</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    }
 
-// Bo‘limlarni almashtirish
-function show(id){
- document.querySelectorAll("section").forEach(s=>s.classList.remove("active"));
- document.getElementById(id).classList.add("active");
- if(id==="teams") renderTeams();
- window.scrollTo(0,0);
-}
+    body {
+      background: #0f172a;
+      color: #f8fafc;
+      min-height: 100vh;
+    }
 
-// Hozircha brauzerda saqlash
-function getTeams(){
- return JSON.parse(localStorage.getItem("gaznachiTeams")||"[]");
-}
-function saveTeams(data){
- localStorage.setItem("gaznachiTeams",JSON.stringify(data));
-}
+    header {
+      background: linear-gradient(135deg, #16a34a, #065f46);
+      padding: 20px 16px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    }
 
-// Ariza yuborish
-document.getElementById("teamForm").addEventListener("submit",function(e){
- e.preventDefault();
+    header h1 {
+      font-size: 26px;
+      margin-bottom: 6px;
+    }
 
- const team={
-  id:Date.now(),
-  name:document.getElementById("teamName").value,
-  captain:document.getElementById("captain").value,
-  phone:document.getElementById("phone").value,
-  players:[...document.querySelectorAll(".player")].map(x=>x.value),
-  reserves:document.getElementById("reserves").value,
-  status:"pending"
- };
+    header p {
+      font-size: 14px;
+      opacity: 0.9;
+    }
 
- const data=getTeams();
- data.push(team);
- saveTeams(data);
+    nav {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      background: #1e293b;
+      padding: 12px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid #334155;
+    }
 
- alert("Arizangiz qabul qilindi! Admin tasdig‘ini kuting.");
- this.reset();
- show("home");
-});
+    nav button {
+      background: #334155;
+      color: #f8fafc;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
 
-// Jamoalar ro‘yxati
-function renderTeams(){
- const list=document.getElementById("teamList");
- const approved=getTeams().filter(t=>t.status==="approved");
+    nav button:hover {
+      background: #22c55e;
+      color: #0f172a;
+    }
 
- if(!approved.length){
-  list.innerHTML="<p>Hozircha tasdiqlangan jamoalar yo‘q.</p>";
-  return;
- }
+    main {
+      max-width: 720px;
+      margin: 24px auto;
+      padding: 0 16px 40px;
+    }
 
- list.innerHTML=approved.map(t=>`
-  <div class="team">
-   <h3>⚽ ${escapeHTML(t.name)}</h3>
-   <p>Sardor: ${escapeHTML(t.captain)}</p>
-  </div>
- `).join("");
-}
+    section {
+      display: none;
+      background: #1e293b;
+      padding: 24px;
+      border-radius: 14px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+      border: 1px solid #334155;
+    }
 
-function escapeHTML(s){
- return String(s).replace(/[&<>"']/g,c=>({
-  '&':'&amp;','<':'&lt;','>':'&gt;',
-  '"':'&quot;',"'":'&#39;'
- }[c]));
-}
-</script>
+    section.active {
+      display: block;
+    }
+
+    h2 {
+      color: #4ade80;
+      margin-bottom: 14px;
+      font-size: 22px;
+    }
+
+    .hero-text {
+      line-height: 1.6;
+      color: #cbd5e1;
+      margin-bottom: 18px;
+    }
+
+    .btn-primary {
+      background: #22c55e;
+      color: #052e16;
+      border: none;
+      padding: 12px 22px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn-primary:hover {
+      background: #4ade80;
+    }
+
+    label {
+      display: block;
+      margin: 12px 0 6px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 14px;
+      outline: none;
+    }
+
+    input:focus, textarea:focus {
+      border-color: #22c55e;
+    }
+
+    #playersContainer input {
+      margin-bottom: 8px;
+    }
+
+    form button[type="submit"] {
+      margin-top: 18px;
+      width: 100%;
+    }
+
+    .team {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-left: 4px solid #22c55e;
+      padding: 14px 16px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+    }
+
+    .team h3 {
+      color: #f8fafc;
+      margin-bottom: 6px;
+      font-size: 18px;
+    }
+
+    .team p {
+      color: #94a3b8;
+      font-size: 14px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 16px;
+      font-size: 13px;
+      color: #64748b;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>⚽ Gaznachi Cup</h1>
+    <p>Mini-futbol turniri — rasmiy ro‘yxatdan o‘tish portali</p>
+  </header>
+
+  <nav>
+    <button onclick="show('home')">🏠 Bosh sahifa</button>
+    <button onclick="show('register')">📝 Ariza topshirish</button>
+    <button onclick="show('teams')">🏆 Jamoalar</button>
+  </nav>
+
+  <main>
+    <!-- Bosh sahifa -->
+    <section id="home" class="active">
+      <h2>Xush kelibsiz!</h2>
+      <p class="hero-text">
+        Gaznachi mini-futbol turnirida qatnashish uchun jamoangizni onlayn ro‘yxatdan o‘tkazing.
+        Arizangiz admin tomonidan tasdiqlangandan so‘ng, jamoangiz «Jamoalar» bo‘limida ko‘rinadi.
+      </p>
+      <button class="btn-primary" onclick="show('register')">Jamoani ro‘yxatdan o‘tkazish</button>
+    </section>
+
+    <!-- Ariza topshirish -->
+    <section id="register">
+      <h2>Jamoa arizasi</h2>
+      <form id="teamForm">
+        <label for="teamName">Jamoa nomi</label>
+        <input id="teamName" type="text" placeholder="Masalan: FC Modern" required />
+
+        <label for="captain">Sardor ismi-familiyasi</label>
+        <input id="captain" type="text" placeholder="Sardor F.I.Sh." required />
+
+        <label for="phone">Telefon raqami</label>
+        <input id="phone" type="tel" placeholder="+998 90 123 45 67" required />
+
+        <label>Asosiy futbolchilar (5 nafar)</label>
+        <div id="playersContainer"></div>
+
+        <label for="reserves">Zaxira futbolchilar (ixtiyoriy)</label>
+        <textarea id="reserves" rows="3" placeholder="Zaxira o‘yinchilar ismlarini yozing..."></textarea>
+
+        <button class="btn-primary" type="submit">Ariza yuborish</button>
+      </form>
+    </section>
+
+    <!-- Jamoalar ro'yxati -->
+    <section id="teams">
+      <h2>Tasdiqlangan jamoalar</h2>
+      <div id="teamList"></div>
+    </section>
+  </main>
+
+  <footer>
+    © 2026 Gaznachi Cup. Barcha huquqlar himoyalangan.
+  </footer>
+
+  <script>
+    // 5 ta asosiy futbolchi inputini yaratish
+    const playersContainer = document.getElementById("playersContainer");
+    for (let i = 1; i <= 5; i++) {
+      playersContainer.innerHTML += `<input class="player" type="text" placeholder="${i}-futbolchi ismi" required>`;
+    }
+
+    // Bo‘limlarni almashtirish
+    function show(id) {
+      document.querySelectorAll("section").forEach(s => s.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      if (id === "teams") renderTeams();
+      window.scrollTo(0, 0);
+    }
+
+    // Hozircha brauzerda saqlash
+    function getTeams() {
+      return JSON.parse(localStorage.getItem("gaznachiTeams") || "[]");
+    }
+
+    function saveTeams(data) {
+      localStorage.setItem("gaznachiTeams", JSON.stringify(data));
+    }
+
+    // Ariza yuborish
+    document.getElementById("teamForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+
+      const team = {
+        id: Date.now(),
+        name: document.getElementById("teamName").value,
+        captain: document.getElementById("captain").value,
+        phone: document.getElementById("phone").value,
+        players: [...document.querySelectorAll(".player")].map(x => x.value),
+        reserves: document.getElementById("reserves").value,
+        status: "pending"
+      };
+
+      const data = getTeams();
+      data.push(team);
+      saveTeams(data);
+
+      alert("Arizangiz qabul qilindi! Admin tasdig‘ini kuting.");
+      this.reset();
+      show("home");
+    });
+
+    // Jamoalar ro‘yxati
+    function renderTeams() {
+      const list = document.getElementById("teamList");
+      const approved = getTeams().filter(t => t.status === "approved");
+
+      if (!approved.length) {
+        list.innerHTML = "<p>Hozircha tasdiqlangan jamoalar yo‘q.</p>";
+        return;
+      }
+
+      list.innerHTML = approved.map(t => `
+        <div class="team">
+          <h3>⚽ ${escapeHTML(t.name)}</h3>
+          <p>Sardor: ${escapeHTML(t.captain)}</p>
+        </div>
+      `).join("");
+    }
+
+    function escapeHTML(s) {
+      return String(s).replace(/[&<>"']/g, c => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[c]));
+    }
+  </script>
 </body>
 </html>
