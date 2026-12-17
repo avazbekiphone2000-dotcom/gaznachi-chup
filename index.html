@@ -109,6 +109,39 @@
       background: #4ade80;
     }
 
+    .btn-danger {
+      background: #ef4444;
+      color: #ffffff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-approve {
+      background: #22c55e;
+      color: #052e16;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-secondary {
+      background: #475569;
+      color: #f8fafc;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
     label {
       display: block;
       margin: 12px 0 6px;
@@ -150,6 +183,10 @@
       margin-bottom: 12px;
     }
 
+    .team.pending {
+      border-left-color: #eab308;
+    }
+
     .team h3 {
       color: #f8fafc;
       margin-bottom: 6px;
@@ -159,6 +196,42 @@
     .team p {
       color: #94a3b8;
       font-size: 14px;
+      margin-bottom: 4px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .badge-pending {
+      background: #eab308;
+      color: #0f172a;
+    }
+
+    .badge-approved {
+      background: #22c55e;
+      color: #052e16;
+    }
+
+    .admin-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .admin-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 10px;
     }
 
     footer {
@@ -180,6 +253,7 @@
     <button onclick="show('home')">🏠 Bosh sahifa</button>
     <button onclick="show('register')">📝 Ariza topshirish</button>
     <button onclick="show('teams')">🏆 Jamoalar</button>
+    <button onclick="show('admin')">🔐 Admin</button>
   </nav>
 
   <main>
@@ -221,86 +295,30 @@
       <h2>Tasdiqlangan jamoalar</h2>
       <div id="teamList"></div>
     </section>
-  </main>
 
-  <footer>
-    © 2026 Gaznachi Cup. Barcha huquqlar himoyalangan.
-  </footer>
+    <!-- Admin panel -->
+    <section id="admin">
+      <!-- Login oynasi -->
+      <div id="adminLoginBox">
+        <h2>🔐 Admin panelga kirish</h2>
+        <form id="adminLoginForm">
+          <label for="adminUser">Login</label>
+          <input id="adminUser" type="text" placeholder="Loginni kiriting" required />
 
-  <script>
-    // 5 ta asosiy futbolchi inputini yaratish
-    const playersContainer = document.getElementById("playersContainer");
-    for (let i = 1; i <= 5; i++) {
-      playersContainer.innerHTML += `<input class="player" type="text" placeholder="${i}-futbolchi ismi" required>`;
-    }
+          <label for="adminPass">Parol</label>
+          <input id="adminPass" type="password" placeholder="Parolni kiriting" required />
 
-    // Bo‘limlarni almashtirish
-    function show(id) {
-      document.querySelectorAll("section").forEach(s => s.classList.remove("active"));
-      document.getElementById(id).classList.add("active");
-      if (id === "teams") renderTeams();
-      window.scrollTo(0, 0);
-    }
+          <button class="btn-primary" type="submit">Kirish</button>
+        </form>
+      </div>
 
-    // Hozircha brauzerda saqlash
-    function getTeams() {
-      return JSON.parse(localStorage.getItem("gaznachiTeams") || "[]");
-    }
-
-    function saveTeams(data) {
-      localStorage.setItem("gaznachiTeams", JSON.stringify(data));
-    }
-
-    // Ariza yuborish
-    document.getElementById("teamForm").addEventListener("submit", function (e) {
-      e.preventDefault();
-
-      const team = {
-        id: Date.now(),
-        name: document.getElementById("teamName").value,
-        captain: document.getElementById("captain").value,
-        phone: document.getElementById("phone").value,
-        players: [...document.querySelectorAll(".player")].map(x => x.value),
-        reserves: document.getElementById("reserves").value,
-        status: "pending"
-      };
-
-      const data = getTeams();
-      data.push(team);
-      saveTeams(data);
-
-      alert("Arizangiz qabul qilindi! Admin tasdig‘ini kuting.");
-      this.reset();
-      show("home");
-    });
-
-    // Jamoalar ro‘yxati
-    function renderTeams() {
-      const list = document.getElementById("teamList");
-      const approved = getTeams().filter(t => t.status === "approved");
-
-      if (!approved.length) {
-        list.innerHTML = "<p>Hozircha tasdiqlangan jamoalar yo‘q.</p>";
-        return;
-      }
-
-      list.innerHTML = approved.map(t => `
-        <div class="team">
-          <h3>⚽ ${escapeHTML(t.name)}</h3>
-          <p>Sardor: ${escapeHTML(t.captain)}</p>
+      <!-- Boshqaruv oynasi -->
+      <div id="adminPanelBox" style="display:none;">
+        <div class="admin-header">
+          <h2 style="margin-bottom:0;">📋 Arizalar boshqaruvi</h2>
+          <button class="btn-secondary" onclick="logoutAdmin()">Chiqish</button>
         </div>
-      `).join("");
-    }
-
-    function escapeHTML(s) {
-      return String(s).replace(/[&<>"']/g, c => ({
-        '&': '&amp;',
-        '<': '&lt;',
-        '>': '&gt;',
-        '"': '&quot;',
-        "'": '&#39;'
-      }[c]));
-    }
-  </script>
-</body>
-</html>
+        <div id="adminTeamList"></div>
+      </div>
+    </section>
+  </main
