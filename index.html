@@ -1,0 +1,69 @@
+innerHTML+=`<input class="player" placeholder="${i}-futbolchi ismi" required>`;
+}
+
+// Bo‘limlarni almashtirish
+function show(id){
+ document.querySelectorAll("section").forEach(s=>s.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+ if(id==="teams") renderTeams();
+ window.scrollTo(0,0);
+}
+
+// Hozircha brauzerda saqlash
+function getTeams(){
+ return JSON.parse(localStorage.getItem("gaznachiTeams")||"[]");
+}
+function saveTeams(data){
+ localStorage.setItem("gaznachiTeams",JSON.stringify(data));
+}
+
+// Ariza yuborish
+document.getElementById("teamForm").addEventListener("submit",function(e){
+ e.preventDefault();
+
+ const team={
+  id:Date.now(),
+  name:document.getElementById("teamName").value,
+  captain:document.getElementById("captain").value,
+  phone:document.getElementById("phone").value,
+  players:[...document.querySelectorAll(".player")].map(x=>x.value),
+  reserves:document.getElementById("reserves").value,
+  status:"pending"
+ };
+
+ const data=getTeams();
+ data.push(team);
+ saveTeams(data);
+
+ alert("Arizangiz qabul qilindi! Admin tasdig‘ini kuting.");
+ this.reset();
+ show("home");
+});
+
+// Jamoalar ro‘yxati
+function renderTeams(){
+ const list=document.getElementById("teamList");
+ const approved=getTeams().filter(t=>t.status==="approved");
+
+ if(!approved.length){
+  list.innerHTML="<p>Hozircha tasdiqlangan jamoalar yo‘q.</p>";
+  return;
+ }
+
+ list.innerHTML=approved.map(t=>`
+  <div class="team">
+   <h3>⚽ ${escapeHTML(t.name)}</h3>
+   <p>Sardor: ${escapeHTML(t.captain)}</p>
+  </div>
+ `).join("");
+}
+
+function escapeHTML(s){
+ return String(s).replace(/[&<>"']/g,c=>({
+  '&':'&amp;','<':'&lt;','>':'&gt;',
+  '"':'&quot;',"'":'&#39;'
+ }[c]));
+}
+</script>
+</body>
+</html>
